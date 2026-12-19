@@ -1,0 +1,1 @@
+Encode ``/`` in usernames and passwords placed in index URLs. ``devpi install``, ``devpi test`` and ``devpi use --set-cfg`` previously produced a URL whose host was the username when a credential contained a slash.

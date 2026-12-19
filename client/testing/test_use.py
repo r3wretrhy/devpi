@@ -4,6 +4,7 @@ from devpi.use import PipCfg
 from devpi.use import UvConf
 from devpi.use import Current, PersistentCurrent
 from devpi.use import get_keyvalues, out_index_list
+from devpi_common.url import URL
 import pytest
 import re
 import requests.exceptions
@@ -288,6 +289,39 @@ class TestUnit:
         with pytest.raises(SystemExit):
             current.configure_fromurl(loghub, "http://heise.de:1802:31/qwe")
         loghub._getmatcher().fnmatch_lines("*invalid URL*")
+
+    @pytest.mark.parametrize("password,encoded", [
+        ("plain", "plain"),
+        ("sec/ret", "sec%2Fret"),
+        ("p@ss:word", "p%40ss%3Aword"),
+    ])
+    def test_auth_urls_encode_userinfo(self, password, encoded):
+        current = Current()
+        current.reconfigure(dict(
+            index="http://example.com/alice/dev",
+            login="http://example.com/+login",
+            simpleindex="http://example.com/alice/dev/+simple/",
+        ))
+        current.set_basic_auth("us/er", password)
+        current.set_auth("alice", password)
+
+        cases = [
+            (current.simpleindex_auth, "us%2Fer", "/alice/dev/+simple/"),
+            (current.searchindex_auth, "us%2Fer", "/alice/dev/"),
+            (current.add_auth_to_url(
+                "http://example.com/alice/dev/+simple/pkg/").url,
+             "alice", "/alice/dev/+simple/pkg/"),
+        ]
+        for raw, username, path in cases:
+            parsed = URL(raw)
+            assert parsed.hostname == "example.com"
+            assert parsed.username == username
+            assert parsed.password == encoded
+            assert parsed.path == path
+            redacted = parsed.replace(password="****")
+            assert redacted.password == "****"
+            assert encoded not in redacted.url
+            assert redacted.hostname == "example.com"
 
     def test_auth_handling(self):
         current = Current()

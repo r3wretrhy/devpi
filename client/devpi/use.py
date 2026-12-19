@@ -77,7 +77,8 @@ class Current:
         if basic_auth:
             (username, password) = basic_auth
             indexserver = indexserver.replace(
-                username=url_quote(username), password=url_quote(password))
+                username=url_quote(username, safe=""),
+                password=url_quote(password, safe=""))
         return indexserver.url
 
     @property
@@ -87,7 +88,8 @@ class Current:
         if basic_auth:
             (username, password) = basic_auth
             indexserver = indexserver.replace(
-                username=url_quote(username), password=url_quote(password))
+                username=url_quote(username, safe=""),
+                password=url_quote(password, safe=""))
         return indexserver.url
 
     @property
@@ -170,7 +172,8 @@ class Current:
         auth = self.get_auth()
         if auth is not None:
             url = url.replace(
-                username=url_quote(auth[0]), password=url_quote(auth[1]))
+                username=url_quote(auth[0], safe=""),
+                password=url_quote(auth[1], safe=""))
         return url
 
     def _get_basic_auth_dict(self):
