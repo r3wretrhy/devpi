@@ -243,6 +243,10 @@ class URL:
         if not parts2 or parts2[0]:
             raise ValueError("not an absolute target: %s" % (target,))
         for i, part in enumerate(parts1):
+            if i >= len(parts2):
+                i -= 1
+                prefix = "../" * (len(parts1) - i - 1)
+                return prefix + "/".join(parts2[i:])
             if parts2[i] == part:
                 continue
             prefix = "../" * (len(parts1) - i - 1)

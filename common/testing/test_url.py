@@ -213,6 +213,11 @@ class TestURL:
         ("/something/this/", "/other/that", "../../other/that"),
         ("/something/this/", "/something/this/that", "that"),
         ("/something/this/", "/something/this/that/there", "that/there"),
+        ("/something/this", "/something", "../something"),
+        ("/something/this/", "/something", "../../something"),
+        ("/a/b/c", "/a", "../../a"),
+        ("/a/b/c/", "/a", "../../../a"),
+        ("/a/b/c", "/a/b", "../b"),
     ])
     def test_relpath(self, url, path, expected):
         test_url = URL("http://example.com" + url)
