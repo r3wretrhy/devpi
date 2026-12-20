@@ -1086,3 +1086,30 @@ class TestCfgParsing:
         cfg.write_indexserver("http://hello.com")
         assert cfgclass(cfg.backup_path).indexserver == \
                "http://some.com/something"
+
+
+def test_ask_confirm_gives_up_after_invalid_answers(makehub, monkeypatch):
+    hub = makehub(["remove", "something"])
+    calls = []
+
+    def answer(msg):
+        calls.append(msg)
+        if len(calls) > 10:
+            raise AssertionError("prompt kept asking")
+        return "y"
+
+    monkeypatch.setattr(hub, "raw_input", answer)
+    with pytest.raises(SystemExit):
+        hub.ask_confirm("hello")
+    assert len(calls) == 3
+
+
+def test_ask_confirm_eof(makehub, monkeypatch):
+    hub = makehub(["remove", "something"])
+
+    def answer(msg):
+        raise EOFError
+
+    monkeypatch.setattr(hub, "raw_input", answer)
+    with pytest.raises(SystemExit):
+        hub.ask_confirm("hello")
