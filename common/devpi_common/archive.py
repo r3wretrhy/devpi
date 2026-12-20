@@ -122,6 +122,7 @@ class ZipArchive(BaseArchive):
         basedir = Path(to_path).resolve(strict=False).absolute()
         unzipfile = self._archive
         members = unzipfile.namelist()
+        targets = []
         for name in members:
             fpath = basedir.joinpath(name).resolve(strict=False)
             try:
@@ -129,6 +130,8 @@ class ZipArchive(BaseArchive):
             except ValueError as e:
                 raise ValueError(
                     f"archive name {name!r} out of bound") from e
+            targets.append((name, fpath))
+        for name, fpath in targets:
             if name.endswith((os.sep, "/")):
                 fpath.mkdir(parents=True, exist_ok=True)
             else:
