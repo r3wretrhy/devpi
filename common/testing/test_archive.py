@@ -134,6 +134,15 @@ def test_outofbound(archive_dict, memberpath, tmpdir):
         archive.extract()
 
 
+@pytest.mark.parametrize("memberpath", ["/hello", "../hello"])
+def test_outofbound_no_partial_extract(archive_dict, memberpath, tmpdir):
+    (_kind, content) = archive_dict({"good": "data", memberpath: ""})
+    with Archive(BytesIO(content)) as archive, pytest.raises(
+        ValueError, match=r"archive name '.*' out of bound"
+    ):
+        archive.extract(tmpdir)
+    assert not tmpdir.join("good").exists()
+
 def test_zip_dict(tmpdir):
     content = zip_dict({"one": {"nested": "1"}, "two": {}})
     with Archive(BytesIO(content)) as archive:
