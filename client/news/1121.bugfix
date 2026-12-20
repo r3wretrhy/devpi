@@ -1,0 +1,1 @@
+Stop asking for confirmation after three invalid answers, and abort on end of input.

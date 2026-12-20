@@ -507,11 +507,20 @@ class Hub:
         if self.args.yes:
             self.info(question + "yes (autoset from -y option)")
             return True
+        # stop after a few invalid answers, so piped input like "y" from
+        # `yes` does not keep asking forever
+        tries = 0
         while got not in choices:
-            got = self.raw_input(question)
+            try:
+                got = self.raw_input(question)
+            except EOFError:
+                self.fatal("no answer given, aborting")
             if got in choices:
                 break
+            tries += 1
             self.error("not a valid choice %r" % got)
+            if tries >= 3:
+                self.fatal("too many invalid answers, aborting")
         return got == "yes"
 
     def derive_token(self, password, project, now=None):
